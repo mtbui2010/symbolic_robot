@@ -11,6 +11,7 @@ the result together with a hidden `truth` record. The same engine serves differe
 
 ```
 python -m symbolic_robot list                        # domains, floors / houses, profiles
+make install                                         # once: conda env `sym` (python 3.12), this repo + ../robot_agent + pytest; run/bench/test do it by themselves (AUTO_INSTALL=0 turns that off)
 make run ROBOT=factory                               # background benchmark backend on port 8091 (headless)
 make run ROBOT=home PORT=8121                        # a second one (the household simulator is part of this repo)
 make terminate PORT=8121                            # stops only the instance started on that port (pid file)

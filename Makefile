@@ -3,18 +3,23 @@
 #   make list                                   domains, floors / houses, profiles, suites
 #   make run ROBOT=<home|factory> [PORT=8091]   start the benchmark backend in the background and wait until it answers
 #   make terminate [PORT=8091]                  stop the instance `make run` started on $(PORT) (by its pid file only: never by name)
+#   make install                                create or reuse the conda env `sym` (python 3.12), install this repo, the sibling ../robot_agent, pytest
 #   make status | logs | test [ROBOT=..] | help
 #   make bench ROBOT=<domain> SUITE=<name> [ARGS=...]   run a benchmark suite (bench/); starts and stops its own server on a free
 #                                               test port (BENCH_PORTS, default 8120-8129); results in results/<domain>_<suite>/
 #   make bench ROBOT=home SUITE=<planners|run|compare|report> [ARGS=...]   the household benchmark, in process (no server): ARGS go to its CLI
 #   make test [ROBOT=home]                      all tests; ROBOT=home only the household ones
 #
+# run, bench and test first call ensure-env (quick and idempotent: runs install only when the env is not ready); AUTO_INSTALL=0 skips it.
 # Variables: ROBOT=factory  PORT=8091  HOST=0.0.0.0  PROFILE=real|ideal|stress  SEED=0
-#   ASK_MODE=headless  DIALOGUE=human|sim  OPTS="--floor assembly_hall"  PY=python3  RUN_ROOT=run
-# This machine's values (PY, ROBOT_AGENT_DIR, ...) go in env.local.mk (not committed). A second instance: make run PORT=8121 ROBOT=home
+#   ASK_MODE=headless  DIALOGUE=human|sim  OPTS="--floor assembly_hall"  RUN_ROOT=run  AUTO_INSTALL=1
+#   PY=<conda base>/envs/sym/bin/python  ROBOT_AGENT_DIR=../robot_agent (when that folder exists)
+# This machine's values (PY, ROBOT_AGENT_DIR, ...) go in env.local.mk (not committed) or on the command line; they win over the defaults. A second instance: make run PORT=8121 ROBOT=home
 
 -include env.local.mk
-PY         ?= python3
+CONDA_BASE ?= $(shell conda info --base 2>/dev/null)
+PY         ?= $(if $(CONDA_BASE),$(CONDA_BASE)/envs/sym/bin/python,python3)
+AUTO_INSTALL ?= 1
 ROBOT      ?= factory
 PORT       ?= 8091
 HOST       ?= 0.0.0.0
@@ -27,7 +32,7 @@ RUN_ROOT   ?= run
 BENCH_PORTS ?= 8120-8129
 SUITE      ?=
 ARGS       ?=
-ROBOT_AGENT_DIR ?=
+ROBOT_AGENT_DIR ?= $(wildcard $(CURDIR)/../robot_agent)
 HERE       := $(CURDIR)
 export PYTHONPATH := $(HERE)$(if $(ROBOT_AGENT_DIR),:$(ROBOT_AGENT_DIR))$(if $(PYTHONPATH),:$(PYTHONPATH))
 export ROBOT_AGENT_ROS := off
@@ -37,7 +42,8 @@ LOG_FILE   := $(RUN_ROOT)/server-$(PORT).log
 SITE_DIR   := $(RUN_ROOT)/site-$(PORT)
 LAN_IP     := $(shell hostname -I 2>/dev/null | awk '{print $$1}')
 
-.PHONY: run terminate status logs test bench list help
+.PHONY: run terminate status logs test bench list help install ensure-env
+ENSURE := $(if $(filter 0,$(AUTO_INSTALL)),,ensure-env)
 
 # one shell per recipe, so `exit` ends the whole recipe
 SHELL := /bin/bash
@@ -47,11 +53,17 @@ SHELL := /bin/bash
 help:
 	sed -n '1,15p' Makefile | sed 's/^# \{0,1\}//'
 
+install:
+	PY="$(PY)" ROBOT_AGENT_DIR="$(ROBOT_AGENT_DIR)" bash install/install_env.sh install
+
+ensure-env:
+	PY="$(PY)" ROBOT_AGENT_DIR="$(ROBOT_AGENT_DIR)" bash install/install_env.sh ensure
+
 list:
 	"$(PY)" -m symbolic_robot list
 	"$(PY)" -m bench list
 
-run:
+run: $(ENSURE)
 	command -v "$(PY)" >/dev/null 2>&1 || { echo "python not found: $(PY) (set PY=... or env.local.mk)"; exit 1; }
 	mkdir -p "$(RUN_ROOT)"
 	if [ -f "$(PID_FILE)" ] && kill -0 "$$(cat $(PID_FILE))" 2>/dev/null; then
@@ -91,10 +103,10 @@ status:
 logs:
 	tail -n 40 -f "$(LOG_FILE)"
 
-test:
+test: $(ENSURE)
 	"$(PY)" -m pytest -q -p no:warnings tests $(if $(filter-out factory,$(ROBOT)),-k $(ROBOT))
 
-bench:
+bench: $(ENSURE)
 	if [ -z "$(SUITE)" ]; then echo "usage: make bench ROBOT=<domain> SUITE=<name> [ARGS=...]   (suites: make list)"; exit 1; fi
 	"$(PY)" -m bench run --domain $(ROBOT) --suite $(SUITE) --python "$(PY)" --ports $(BENCH_PORTS) \
 	    --out "results/$(ROBOT)_$(SUITE)" $(ARGS)
