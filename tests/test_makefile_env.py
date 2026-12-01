@@ -29,3 +29,14 @@ def test_py_defaults_to_the_sym_env_and_the_user_wins():
 
 def test_install_script_parses():
     assert subprocess.run(["bash", "-n", str(ROOT / "install/install_env.sh")]).returncode == 0
+
+
+def test_run_terminates_the_previous_instance_first_by_default():
+    out = dry("run", "AUTO_INSTALL=0", "PORT=8132")
+    assert "stopped pid" in out and ".server-8132.pid" in out
+    assert out.index("stopped pid") < out.index("-m symbolic_robot run")
+
+
+def test_restart_off_keeps_the_old_behaviour():
+    out = dry("run", "AUTO_INSTALL=0", "RESTART=0")
+    assert "stopped pid" not in out and "already running" in out
