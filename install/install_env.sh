@@ -18,10 +18,12 @@ CONDA_ENV=${CONDA_ENV:-sym}
 PYTHON_VERSION=${PYTHON_VERSION:-3.12}
 RA_DIR=${ROBOT_AGENT_DIR:-$ROOT/../robot_agent}
 CONDA_BIN=$(command -v mamba || command -v conda || true)
+# the conda base folder: `mamba info --base` prints a whole report, so ask conda itself (or read the report line)
+conda_base() { { command -v conda >/dev/null 2>&1 && conda info --base 2>/dev/null; } || "$CONDA_BIN" info 2>/dev/null | sed -n "s/^ *base environment *: *\([^ ]*\).*/\1/p" | head -1; }
 
 if [ -z "${ENV_PREFIX:-}" ]; then
   [ -n "$CONDA_BIN" ] || { echo "$TAG conda (or mamba) not found on PATH: install miniconda, or set PY=/path/to/python"; exit 1; }
-  ENV_PREFIX="$("$CONDA_BIN" info --base)/envs/$CONDA_ENV"
+  ENV_PREFIX="$(conda_base)/envs/$CONDA_ENV"
 fi
 ENV_PY="$ENV_PREFIX/bin/python"
 
@@ -62,6 +64,8 @@ if [ ! -d "$RA_DIR" ]; then
 elif has "import robot_agent"; then
   echo "$TAG robot_agent is already importable"
 elif [ -f "$RA_DIR/pyproject.toml" ] || [ -f "$RA_DIR/setup.py" ]; then
+  EP_DIR=${EMBODIPLAN_DIR:-$ROOT/../embodiplan}   # robot_agent needs the planner embodiplan (a sibling checkout, not on PyPI)
+  if [ -f "$EP_DIR/pyproject.toml" ] && ! has "import embodiplan"; then echo "$TAG pip install -e $EP_DIR"; pip install -q -e "$EP_DIR"; fi
   echo "$TAG pip install -e $RA_DIR"; pip install -q -e "$RA_DIR"
 else
   echo "$TAG note: $RA_DIR is not a python package (no pyproject.toml / setup.py): skipped; the Makefile puts it on PYTHONPATH instead"
