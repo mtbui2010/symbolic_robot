@@ -10,6 +10,7 @@
 #                                               test port (BENCH_PORTS, default 8120-8129); results in results/<domain>_<suite>/
 #   make bench ROBOT=home SUITE=<planners|run|compare|report> [ARGS=...]   the household benchmark, in process (no server): ARGS go to its CLI
 #   make test [ROBOT=home]                      all tests; ROBOT=home only the household ones
+#   make ci                                     = make test (no lint here; the full suite takes ~4 min, so ci does not run it twice)
 #
 # run, bench and test first call ensure-env (quick and idempotent: runs install only when the env is not ready); AUTO_INSTALL=0 skips it.
 # Variables: ROBOT=factory  PORT=8091  RESTART=1  HOST=0.0.0.0  PROFILE=real|ideal|stress  SEED=0
@@ -24,6 +25,7 @@ AUTO_INSTALL ?= 1
 RESTART    ?= 1
 ROBOT      ?= factory
 PORT       ?= 8091
+# 0.0.0.0 is right here: a benchmark backend over a simulated world, it commands no real robot; HOST=127.0.0.1 keeps it local
 HOST       ?= 0.0.0.0
 PROFILE    ?= real
 SEED       ?= 0
@@ -44,7 +46,7 @@ LOG_FILE   := $(RUN_ROOT)/server-$(PORT).log
 SITE_DIR   := $(RUN_ROOT)/site-$(PORT)
 LAN_IP     := $(shell hostname -I 2>/dev/null | awk '{print $$1}')
 
-.PHONY: run terminate status logs test bench list help install ensure-env
+.PHONY: run terminate status logs test ci bench list help install ensure-env
 ENSURE := $(if $(filter 0,$(AUTO_INSTALL)),,ensure-env)
 # `run` first runs the `terminate` recipe (same code, no copy), unless RESTART=0
 STOPOLD := $(if $(filter 0,$(RESTART)),,terminate)
@@ -55,7 +57,7 @@ SHELL := /bin/bash
 .SILENT:
 
 help:
-	sed -n '1,17p' Makefile | sed 's/^# \{0,1\}//'
+	sed -n '1,19p' Makefile | sed 's/^# \{0,1\}//'
 
 install:
 	PY="$(PY)" ROBOT_AGENT_DIR="$(ROBOT_AGENT_DIR)" bash install/install_env.sh install
@@ -109,6 +111,9 @@ logs:
 
 test: $(ENSURE)
 	"$(PY)" -m pytest -q -p no:warnings tests $(if $(filter-out factory,$(ROBOT)),-k $(ROBOT))
+
+# ci: no lint target exists, so it is exactly `test` (same recipe, no copy: the slow suite runs once)
+ci: test
 
 bench: $(ENSURE)
 	if [ -z "$(SUITE)" ]; then echo "usage: make bench ROBOT=<domain> SUITE=<name> [ARGS=...]   (suites: make list)"; exit 1; fi

@@ -19,6 +19,7 @@ make bench ROBOT=factory SUITE=protocol ARGS="--tasks 3 --seeds 1 --arms A,B"
 make bench ROBOT=home SUITE=planners                  # the household benchmark: planners | run | compare | report
 make bench ROBOT=home SUITE=run ARGS="--planner oracle --split dev --limit 20 --llm fake"
 make test
+make ci                                               # = make test (no lint here); the full suite takes ~4 minutes
 ```
 
 | domain | what | worlds | profiles |
