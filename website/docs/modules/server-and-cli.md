@@ -106,7 +106,7 @@ The three agents are robot_agent's device-agent interface (`get`, `send`, `cance
 
 | skill | input | output |
 |---|---|---|
-| `reset_world` | optional `profile`, `seed`, `world`, domain options, `forget` (default true) | `{"isdone": true, "msg": "world reset ...", "erased": [...]}`; with `forget` it deletes robot_agent's memory files (object memory, grace memory, world state) |
+| `reset_world` | optional `profile`, `seed`, `world`, domain options, `forget` (default true) | `{"isdone": true, "msg": "world reset ...", "erased": [...]}`; with `forget` it deletes robot_agent's memory files (object memory, SAGE memory, world state) |
 | `spawn_object` | `cls`, `place` | `isdone` false with a message when either is missing or the domain has no spawn |
 | `say` (headless) | text | recorded in the call log only |
 | `ask` (headless) | question | waits for the answer posted to `/agent/listen/<id>`; `isdone` false with "no answer heard" if empty |

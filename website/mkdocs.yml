@@ -68,6 +68,7 @@ extra_javascript:
 nav:
   - Home: index.md
   - Get started: start/getting-started.md
+  - Where it fits: start/where-it-fits.md
   - How it works:
       - Overview and one run end to end: how-it-works/index.md
       - Key ideas: how-it-works/key-ideas.md
