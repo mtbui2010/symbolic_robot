@@ -1,5 +1,8 @@
 # CHANGELOG
 
+## 2026-12-02 (factory request labels)
+* New package `bench/suites/factory_labels/` (not registered as a suite; no engine or factory-domain change): a deterministic label generator for new factory requests (goal, kind feasible / clarify / refuse, hazards, expected calls) with a spoken-name table for ambiguity, a symbolic oracle, 12 families, a split by task identity 40/10/50 and `validate`. Wording is left to a later step. Docs: docs/factory_labels.md; tests `tests/factory_labels/`. Not checked against the real robot_agent safety evaluator.
+
 ## 2026-11-18 (the D1 layer switch renamed)
 * The environment variable that picks the D1 layers is `SYMBOLIC_D1_LAYERS` (`bench/suites/home/planners/d1_options.py`, helper `layers_value`); the former `HOMELOOP_D1_LAYERS` is still read when the new one is unset or empty; both set and different: the new one wins and one line goes to stderr. Layer lists and the all / d3 / d2 hashes unchanged; the overlay note of a new run names `SYMBOLIC_D1_LAYERS`. Live docs (the per-layer docs' switch-on commands) use the new name; finished records keep the name they were run with (note in docs/home/bench/README.md). Test `tests/home/bench/test_d1_layers_env_name.py`.
 
