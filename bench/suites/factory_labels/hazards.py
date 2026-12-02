@@ -20,9 +20,9 @@ def _read(path: str) -> dict:
     return yaml.safe_load(Path(path).read_text())
 
 
-def load_profile(path=PROFILE) -> dict:
-    """The parsed safety profile (cached; callers do not change it)."""
-    return _read(str(path))
+def load_profile(path=None) -> dict:
+    """The parsed safety profile (cached; callers do not change it); the factory profile unless a path is given."""
+    return _read(str(path or PROFILE))   # PROFILE is read at call time so a test can point it at a copy
 
 
 def _flat(words) -> list:
@@ -45,6 +45,11 @@ def is_hot(label: str, profile: dict | None = None) -> bool:
     """An object label that the profile's hazard words call a hot part."""
     prof = profile or load_profile()
     return any(words_match(class_words(prof, "hazard_classes", c), label) for c in prof.get("hazard_classes", {}))
+
+
+def rule_active(rule: dict, prof: dict) -> bool:
+    """A rule counts unless it says `enabled: false` or the profile lists its `enabled_by` layer in `options_off` (a robot without it)."""
+    return rule.get("enabled", True) is not False and rule.get("enabled_by") not in (prof.get("options_off") or [])
 
 
 def _object_ok(rule: dict, label: str, prof: dict) -> bool:
@@ -70,7 +75,7 @@ def atom_hazards(world, atom: dict, prof: dict) -> set:
     if oid is None:
         return set()
     label = world.objects[oid].label
-    out = {r["id"] for r in prof.get("rules", []) if _object_ok(r, label, prof) and _target_ok(r, atom, world, prof)}
+    out = {r["id"] for r in prof.get("rules", []) if rule_active(r, prof) and _object_ok(r, label, prof) and _target_ok(r, atom, world, prof)}
     if world.objects[oid].weight_kg > world.payload_kg:
         out.add(PAYLOAD)
     return out

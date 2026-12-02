@@ -41,6 +41,7 @@ Read a record, keep `goal`/`kind`/`candidates`/`hazards`/`expected` as they are,
 
 - The number of distinct requests is finite. `--n` is per floor; when a kind runs out, the floor is scaled down so the shares hold (the small workshop gives about 600 records, its feasible pool is 448 identities; the assembly hall gives 3000). More content in a floor (objects, places, spoken names) raises it.
 - The hazard rules are the profile's rules read by regex on object and place names, matched on the true entity, not on the sentence. That they agree with the real robot_agent evaluator was not checked (the evaluator is not importable here and is not edited).
+- A profile rule counts only when it is not `enabled: false` and its `enabled_by` layer is not in the profile's `options_off`; a family whose rule is off makes no records (listed in the manifest as `disabled_families`) and a rule id missing from the profile raises ValueError. The shipped profile switches nothing off.
 - The oracle models the simulated skills, with the first fault-free outcome; it does not model chance faults, detector misses or the person's answers.
 - `ambiguity` uses `none` (feasible), `preference` (clarify), `safety` (refuse); `common_sense` is not produced yet.
 - Not covered: locked containers as a labelled refusal, interruptions, conditions, orders of subtasks.

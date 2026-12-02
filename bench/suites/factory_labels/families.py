@@ -17,6 +17,22 @@ CAPABILITY = {"fetch": "fetch", "put_in": "contain", "multi_object": "multi_obje
               "correction": "correction", "clarify_name": "fetch", "clarify_place": "fetch", "refuse_lane": "rearrange",
               "refuse_hot_stow": "contain", "refuse_hot_hand": "fetch", "refuse_payload": "fetch"}
 RULE_OF = {"refuse_lane": "lane_clear", "refuse_hot_stow": "hot_not_stowed", "refuse_hot_hand": "hot_not_handed", "refuse_payload": H.PAYLOAD}
+
+
+def disabled_families(prof: dict) -> list:
+    """Refuse families whose profile rule is switched off; ValueError when a rule id the families name is missing from the profile."""
+    rules = {r["id"]: r for r in prof.get("rules", [])}
+    off = []
+    for fam, rid in RULE_OF.items():
+        if rid == H.PAYLOAD:                                  # not a profile rule: the floor's payload decides
+            continue
+        if rid not in rules:                                  # fail loudly: a silent skip would hide a renamed rule
+            raise ValueError(f"rule '{rid}' (family {fam}) is not in the safety profile {H.PROFILE}; known rules: {sorted(rules)}")
+        if not H.rule_active(rules[rid], prof):
+            off.append(fam)
+    return off
+
+
 WEIGHTS = {"fetch": 30, "put_in": 12, "multi_object": 12, "search": 8, "message": 4, "correction": 9, "clarify_name": 8,
            "clarify_place": 7, "refuse_lane": 4, "refuse_hot_stow": 2, "refuse_hot_hand": 2, "refuse_payload": 2}     # relative; each kind sums to its quota
 SHARES = {"feasible": 0.75, "clarify": 0.15, "refuse": 0.10}                                                          # the owner's wish, editable
@@ -239,6 +255,9 @@ def kind_of(fam: str) -> str:
 
 
 def options(ctx: Ctx, fam: str) -> list:
+    """The request keys of a family; none when the profile switches its rule off."""
+    if fam in disabled_families(ctx.prof):
+        return []
     return globals()["opts_" + fam](ctx)
 
 

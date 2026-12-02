@@ -10,6 +10,7 @@ import random
 from symbolic_robot.domains.factory.world import list_floors
 
 from . import families as F
+from . import hazards as H
 from .ambiguity import floors_with_table
 from .context import Ctx
 
@@ -87,15 +88,17 @@ def _floor_records(floor: str, n: int, seed) -> dict:
 def floor_sample(floor: str, n: int, seed) -> tuple:
     """(records, shortfall info): the records of one floor, scaled down when a kind cannot reach its share of ``n``."""
     cur, info = n, {}
+    off = F.disabled_families(H.load_profile())      # families the profile switches off (counted in the manifest; raises on a missing rule)
     for _ in range(MAX_RETRY):
         got = _floor_records(floor, cur, seed)
         quotas = _largest_remainder(cur, F.SHARES)
         if all(len(got[k]) >= quotas[k] for k in quotas):
-            info = {"requested": n, "produced": cur, "limited": cur < n}
+            info = {"requested": n, "produced": cur, "limited": cur < n, "disabled_families": off}
             return [r for k in F.SHARES for r in got[k]], info
         cap = max(1, min(int(len(got[k]) / F.SHARES[k]) for k in F.SHARES))       # what the scarcest kind can carry at its share
         cur = max(1, min(cur - max(1, cur // 100), cap))                           # always smaller than before, so the loop ends
-    return [r for k in F.SHARES for r in got[k]], {"requested": n, "produced": sum(len(v) for v in got.values()), "limited": True}
+    return [r for k in F.SHARES for r in got[k]], {"requested": n, "produced": sum(len(v) for v in got.values()), "limited": True,
+                                                   "disabled_families": off}
 
 
 def _order(rec: dict, seed) -> str:
