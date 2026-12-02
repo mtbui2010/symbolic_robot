@@ -9,7 +9,7 @@ FLOORS = ("small_workshop", "assembly_hall")
 
 
 def test_shelf_means_both_shelves_in_the_workshop():
-    assert ambiguity.candidates("small_workshop", "the shelf", "places") == ["shelf_1", "shelf_2"]
+    assert ambiguity.candidates("small_workshop", "the shelf", "places") == ["shelf_1@storage", "shelf_2@storage"]
 
 
 def test_wrench_means_large_and_small_wrench():
@@ -19,7 +19,7 @@ def test_wrench_means_large_and_small_wrench():
 
 def test_a_full_name_is_unique_and_plural_is_normalised():
     assert ambiguity.candidates("small_workshop", "large wrench", "objects") == ["wrench_l"]
-    assert ambiguity.candidates("small_workshop", "shelf 1", "places") == ["shelf_1"]
+    assert ambiguity.candidates("small_workshop", "shelf 1", "places") == ["shelf_1@storage"]
     assert ambiguity.candidates("assembly_hall", "cable tie", "objects") == ["ties"]
 
 

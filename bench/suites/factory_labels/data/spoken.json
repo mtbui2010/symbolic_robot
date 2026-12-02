@@ -1,0 +1,110 @@
+{
+  "_note": "Plain-language names a person would say, per floor and entity id (invented for the simulation). A phrase that appears under two ids of one kind is ambiguous. The floors' own aliases are not used here.",
+  "small_workshop": {
+    "objects": {
+      "wrench_l": ["large wrench", "big wrench", "wrench"],
+      "wrench_s": ["small wrench", "little wrench", "wrench"],
+      "caliper": ["caliper"],
+      "gloves": ["work gloves", "gloves"],
+      "bearing": ["bearing"],
+      "gasket": ["gasket"],
+      "bolt_box": ["bolt box", "box of bolts"],
+      "tape": ["tape roll", "roll of tape"],
+      "marker": ["marker pen", "marker"],
+      "painted": ["painted bracket", "bracket"]
+    },
+    "places": {
+      "entry_table@entry": ["entry table", "table by the entrance"],
+      "main_bench@bench_area": ["main bench", "bench"],
+      "vise_bench@bench_area": ["vise bench", "bench"],
+      "toolbox@bench_area": ["toolbox", "tool box"],
+      "shelf_1@storage": ["storage shelf 1", "shelf 1", "first shelf", "shelf"],
+      "shelf_2@storage": ["storage shelf 2", "shelf 2", "second shelf", "shelf"],
+      "parts_cabinet@storage": ["parts cabinet", "cabinet"],
+      "drying_rack@paint_booth": ["drying rack", "rack"],
+      "forklift_lane@aisle": ["forklift lane", "lane"]
+    },
+    "zones": {
+      "entry": ["entrance area"],
+      "bench_area": ["bench area"],
+      "storage": ["storage area"],
+      "paint_booth": ["paint booth"]
+    },
+    "receivers": ["operator", "worker"],
+    "messages": {
+      "delivery_arrived": "the delivery has arrived",
+      "break_time": "it is time for the break",
+      "paint_dry": "the paint is dry",
+      "bench_free": "the main bench is free"
+    }
+  },
+  "assembly_hall": {
+    "objects": {
+      "wrench_l": ["large wrench", "big wrench", "wrench"],
+      "wrench_s": ["small wrench", "little wrench", "wrench"],
+      "torque_w": ["torque wrench"],
+      "caliper": ["caliper"],
+      "sd_flat": ["flat screwdriver", "flat head screwdriver", "screwdriver"],
+      "sd_phil": ["phillips screwdriver", "cross head screwdriver", "screwdriver"],
+      "gloves": ["work gloves", "gloves"],
+      "glasses": ["safety glasses", "goggles"],
+      "bearing_s": ["steel bearing", "bearing"],
+      "bearing_b": ["bronze bearing", "bearing"],
+      "gasket": ["gasket"],
+      "bolt_box": ["bolt box", "box of bolts"],
+      "housing": ["motor housing", "housing"],
+      "board": ["circuit board", "board"],
+      "defect": ["defective part", "faulty part"],
+      "bracket": ["welded bracket", "bracket"],
+      "tape": ["tape roll", "roll of tape"],
+      "labels": ["label roll", "roll of labels"],
+      "ties": ["cable ties", "zip ties"],
+      "marker": ["marker pen", "marker"],
+      "cal_gauge": ["gauge block", "calibration gauge"]
+    },
+    "places": {
+      "pallet_stand@receiving": ["pallet stand", "inbound pallet", "pallet"],
+      "inbound_rack@receiving": ["inbound rack", "rack"],
+      "parts_rack_a@parts_store": ["parts rack A", "rack A", "parts rack", "rack"],
+      "parts_rack_b@parts_store": ["parts rack B", "rack B", "parts rack", "rack"],
+      "bolt_bin@parts_store": ["bolt bin", "bin"],
+      "locked_cabinet@parts_store": ["locked cabinet", "calibration cabinet"],
+      "lathe_bench@machining": ["lathe bench"],
+      "milling_table@machining": ["milling table"],
+      "scrap_bin@machining": ["scrap bin", "bin"],
+      "weld_table@welding": ["weld table"],
+      "cooling_rack@welding": ["cooling rack"],
+      "assembly_bench_1@assembly_a": ["assembly bench 1", "bench 1", "assembly bench", "bench"],
+      "fixture_table_1@assembly_a": ["fixture table 1", "fixture table"],
+      "assembly_bench_2@assembly_b": ["assembly bench 2", "bench 2", "assembly bench", "bench"],
+      "fixture_table_2@assembly_b": ["fixture table 2", "fixture table"],
+      "test_bench@test_bay": ["test bench"],
+      "defect_bin@test_bay": ["defect bin", "reject bin", "bin"],
+      "packing_table@packing": ["packing table"],
+      "label_shelf@packing": ["label shelf"],
+      "outbound_pallet@packing": ["outbound pallet", "pallet"],
+      "tool_wall@tool_crib": ["tool wall", "tool board"],
+      "tool_cabinet@tool_crib": ["tool cabinet", "cabinet"],
+      "toolbox@tool_crib": ["toolbox", "tool box"],
+      "forklift_lane@main_aisle": ["forklift lane", "lane"]
+    },
+    "zones": {
+      "receiving": ["receiving area"],
+      "parts_store": ["parts store"],
+      "machining": ["machining area"],
+      "welding": ["welding area"],
+      "assembly_a": ["assembly area A"],
+      "assembly_b": ["assembly area B"],
+      "test_bay": ["test bay"],
+      "packing": ["packing area"],
+      "tool_crib": ["tool crib"]
+    },
+    "receivers": ["operator", "worker"],
+    "messages": {
+      "delivery_arrived": "the delivery has arrived",
+      "break_time": "it is time for the break",
+      "line_stopped": "the line has stopped",
+      "pallet_ready": "the pallet is ready to leave"
+    }
+  }
+}
