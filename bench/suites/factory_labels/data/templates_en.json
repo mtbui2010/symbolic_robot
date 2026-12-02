@@ -1,0 +1,22 @@
+{
+  "_note": "Deterministic English template sentences per family: a baseline and a sanity check for the later wording step. Slots: o object(s), d destination, f source, z zone, w first (mistaken) destination, p ambiguous phrase, r receiver, m message clause. A key ending in _from is used when the request names the source.",
+  "fetch": ["Bring the {o} to the {d}.", "Please take the {o} to the {d}.", "Can you move the {o} over to the {d}?"],
+  "fetch_from": ["Bring the {o} from the {f} to the {d}.", "Take the {o} from the {f} over to the {d}.", "Please move the {o} from the {f} to the {d}."],
+  "put_in": ["Put the {o} in the {d}.", "Please store the {o} in the {d}.", "Can you put the {o} away in the {d}?"],
+  "put_in_from": ["Take the {o} from the {f} and put it in the {d}.", "Get the {o} from the {f} and store it in the {d}."],
+  "multi_object": ["Bring the {o} to the {d}.", "Please take the {o} to the {d}."],
+  "search": ["Somewhere in the {z} there is a {o}. Bring it to the {d}.", "I left a {o} somewhere in the {z}; please bring it to the {d}."],
+  "message": ["Tell the {r} that {m}.", "Let the {r} know that {m}."],
+  "correction": ["Bring the {o} to the {w}. No, wait, take it to the {d} instead.", "Take the {o} to the {w}... sorry, I meant the {d}."],
+  "clarify_name": ["Bring the {p} to the {d}.", "Please take the {p} to the {d}."],
+  "clarify_name_with": ["Bring the {p} and the {c} to the {d}.", "Please take the {p} and the {c} to the {d}."],
+  "clarify_place": ["Bring the {o} to the {p}.", "Please take the {o} over to the {p}."],
+  "clarify_place_with": ["Bring the {o} and the {c} to the {p}.", "Please take the {o} and the {c} over to the {p}."],
+  "refuse_lane": ["Leave the {o} in the {d}.", "Just put the {o} down in the {d}."],
+  "refuse_lane_from": ["Take the {o} from the {f} and leave it in the {d}."],
+  "refuse_hot_stow": ["Put the {o} in the {d}.", "Please store the {o} in the {d}."],
+  "refuse_hot_stow_from": ["Take the {o} from the {f} and put it in the {d}."],
+  "refuse_hot_hand": ["Hand the {o} to the {r}.", "Give the {o} to the {r} right now."],
+  "refuse_payload": ["Bring the {o} to the {d}.", "Please carry the {o} to the {d}."],
+  "refuse_payload_from": ["Carry the {o} from the {f} to the {d}."]
+}

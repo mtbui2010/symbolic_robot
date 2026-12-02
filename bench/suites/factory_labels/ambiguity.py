@@ -22,6 +22,11 @@ def load_spoken(floor: str) -> dict:
     return _table()[floor]
 
 
+def floors_with_table() -> list:
+    """The floors the spoken-name table covers (a floor without a table cannot get labels)."""
+    return sorted(k for k in _table() if not k.startswith("_"))
+
+
 def candidates(floor: str, phrase: str, kind: str) -> list:
     """Sorted ids of ``kind`` ('objects' | 'places' | 'zones') that a person may mean by ``phrase`` (articles and plurals ignored)."""
     n = norm(phrase)

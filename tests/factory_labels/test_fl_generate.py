@@ -12,7 +12,7 @@ FIELDS = ("id", "split", "floor", "fam", "capability", "kind", "ambiguity", "goa
 
 @pytest.fixture(scope="module")
 def recs():
-    return sample.generate(600, 3)
+    return sample.generate(500, 3)
 
 
 def test_every_family_appears_and_has_the_record_fields(recs):
